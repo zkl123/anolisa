@@ -243,6 +243,19 @@ accepts maintainer writes:
    - Start from the reviewed head and add the review fixes as a separate
      commit. Existing commits on the author's branch MUST NOT be rewritten,
      squashed, or force-pushed, and the implementation approach MUST NOT change.
+   - Commit-message findings on existing author commits that can only be fixed
+     by rewriting them MAY be left unaddressed during the takeover when, checked
+     statically against the repository's commitlint configuration, they would
+     not fail the Commit Message Lint gate. Record them in a note appended at
+     the end of the PR body without altering the author's text, listing each
+     item, the reason (a takeover does not rewrite the author's commits), and
+     that the author may amend the commits after returning. Each maintainer
+     commit MUST follow [commit-message-standard.md](commit-message-standard.md)
+     on its own; do not add empty commits to claim a finding is fixed. Findings
+     that would fail Commit Message Lint (for example an empty scope,
+     non-Conventional syntax, or an overlong subject) MUST NOT be deferred: a
+     human maintainer must explicitly authorize a head-bound
+     `--force-with-lease` rewrite or a relay PR under item 2.
    - Push normally. Record the old head before pushing and the new head after.
    - CI remains the maintainer's responsibility once maintainer commits are
      pushed.
@@ -324,6 +337,11 @@ consistently:
    - Never rewrite, squash, or force-push the author's existing commits on
      their branch. Rewriting commits in a relay branch follows §6. Never
      evaluate the person in public comments.
+   - During a takeover, non-blocking commit-message findings on existing author
+     commits documented in an appended PR-body note are handled as deferred:
+     review threads may be resolved citing the note without claiming them
+     fixed, and they do not block approval. Agents MUST NOT rewrite the
+     author's commits or add empty commits to claim the finding is fixed.
    - Take over unaddressed findings only when the review explicitly accepted
      the approach and the remaining findings are local, deterministic changes.
    - Declaring the approach rejected requires explicit confirmation by a human

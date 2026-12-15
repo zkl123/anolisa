@@ -56,6 +56,7 @@
 
 1. **方案成立且分支接受维护者写入**（同仓分支，或 fork 已勾选 **Allow edits from maintainers**）：在作者分支上修复剩余意见。
    - 以被评审的 head 为基线，把评审意见的修复作为单独的 commit 追加。**不得**在作者分支上改写、squash 或 force-push 作者已有 commit，**不得**改变实现方案。
+   - 作者既有提交上只能通过改写才能修复的提交信息类评审意见，按仓库 commitlint 配置静态核对不会触发 Commit Message Lint 失败时，接管期间可暂不处理：在 PR 正文末尾追加说明（只追加不改作者原文），列出各项、原因（接管不改写作者提交）与作者返回后可自行 amend；维护者新增的每个 commit 自身须符合[提交信息规范](commit-message-standard.md)，不得用空 commit 冒充修复。会触发 Commit Message Lint 失败（如空 scope、非 Conventional Commits、标题超长）的意见不暂缓，须由人类 Maintainer 显式授权绑定 head 的 `--force-with-lease` 改写或按第 2 项改走接力 PR。
    - 普通推送。推送前记录旧 head，推送后记录新 head。
    - 推送维护者 commit 后，CI 由维护者负责。
    - 推送被拒（作者已推新 commit）时，接管按「接管解除」结束，分支交还作者；**不得**用 force-push 覆盖作者 commit。
@@ -75,6 +76,6 @@
 - **开工前**：必须同时核查 `github-actions[bot]` claim marker、`status:in-progress`、直接非 Bot `assignees` 和非草稿 Open PR；不要撞车，也不要把无 `/claim` 的 Draft PR 误当成锁。
 - **评审时**：先查 `isDraft`；除非作者显式评论请求早期反馈或维护者手动触发，不对 Draft PR 发起正式打分评审。
 - **结案与审计时**：必须区分 `isDraft=false` 与 `isDraft=true`；正式撞车 PR 必须礼貌关单，未转正的 Draft PR 不阻塞已解决 Issue 的结案。
-- **评审意见超期时**：不得把沉默当作放弃，也不得提前另起实现；判断窗口是否重置或接管是否解除时，按上文纯口头保活上限执行；仅在分支可写、评审结论明确认可方案且剩余意见为局部确定性修改时，才能按评审意见在作者分支追加修复 commit；不得在作者分支上改写、squash 或 force-push 作者已有 commit，接力分支上的提交重写按上文接力规则处理；不在公开评论中评价个人；判定方案不可接受必须由人类 Maintainer 或获授权的人类 Reviewer 在 PR 中显式确认，Agent 不得自行 supersede。
+- **评审意见超期时**：不得把沉默当作放弃，也不得提前另起实现；判断窗口是否重置或接管是否解除时，按上文纯口头保活上限执行；仅在分支可写、评审结论明确认可方案且剩余意见为局部确定性修改时，才能按评审意见在作者分支追加修复 commit；不得在作者分支上改写、squash 或 force-push 作者已有 commit，接力分支上的提交重写按上文接力规则处理；接管期间已在 PR 正文说明的、不触发 Commit Message Lint 失败的作者既有提交信息项按暂不处理对待，不得改写作者提交或用空 commit 冒充已修复，也不阻塞通过；不在公开评论中评价个人；判定方案不可接受必须由人类 Maintainer 或获授权的人类 Reviewer 在 PR 中显式确认，Agent 不得自行 supersede。
 
 完整规范条款、工作流边界说明与细节见[英文原文](issue-claim-and-pr-lifecycle.md)。

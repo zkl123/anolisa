@@ -329,7 +329,12 @@ runs in three layers:
 - **Takeover**: after 14 calendar days, when your branch accepts maintainer
   writes, maintainers may add a fix commit to it. They do not rewrite, squash,
   or force-push existing commits on your branch, do not change the approach,
-  and keep CI green afterwards.
+  and keep CI green afterwards. Commit-message findings that only require
+  rewriting your existing commits are left to you when they would not fail
+  Commit Message Lint; maintainers list them in a note appended at the end of
+  the PR body without changing your text, and you may amend them after
+  returning. Every maintainer-added commit still follows the commit message
+  standard.
 - **Your call**: your comments, commits, and Draft changes restart the window
   and end a takeover, subject to the lifecycle rules below. Status-only replies
   may do so at most twice without a new commit while findings remain unresolved;

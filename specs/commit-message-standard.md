@@ -61,6 +61,20 @@ reference or a list of what the software can do.
 - Claim only behavior implemented by this commit. A name in the design or a
   parsed but unused flag is not a delivered feature.
 
+### Maintainer takeovers
+
+When a maintainer takes over another contributor's PR under
+[issue-claim-and-pr-lifecycle.md §6](issue-claim-and-pr-lifecycle.md#6-unaddressed-review-feedback-on-a-ready-pr),
+commit-message findings on existing author commits that can only be fixed by
+rewriting those commits may be left unaddressed when, checked statically
+against the repository's commitlint configuration, they would not fail Commit
+Message Lint. Record them in a note appended at the end of the PR body without
+altering the author's text, and leave the amend to the author after returning.
+Each maintainer-added commit MUST satisfy this standard on its own, and an
+empty commit MUST NOT be used to claim a finding fixed. Findings that fail
+Commit Message Lint are never deferred; they require an authorized head-bound
+`--force-with-lease` rewrite or a relay PR.
+
 ## 3. Trailers
 
 ```
