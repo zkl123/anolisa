@@ -288,12 +288,18 @@ fn sensitive_flag_pattern() -> &'static Regex {
                      cookie|set[_-]?cookie|token|secret)
                 (?:=|\s+)
             )
+            # A closed quote followed by a structural delimiter ends the value, so
+            # JSON siblings after a quoted secret survive. Only a non-structural
+            # tail ("secret"tail) stays glued to the same shell token.
             (?:
-                "(?:\\(?:\r?\n|[^\r\n])|[^"\\])*(?:"|$)|
-                '[^']*(?:'|$)|
-                \\(?:\r?\n|[^\r\n])|
-                [^\s;&|()<>"'\\]
-            )+
+                (?:"(?:\\(?:\r?\n|[^\r\n])|[^"\\])*(?:"|$)|'[^']*(?:'|$))
+                (?:"(?:\\(?:\r?\n|[^\r\n])|[^"\\])*(?:"|$)|'[^']*(?:'|$)|
+                   \\(?:\r?\n|[^\r\n])|[^\s;&|()<>"'\\,}])*
+                |
+                \\(?:\r?\n|[^\r\n])|[^\s;&|()<>"'\\]
+                (?:"(?:\\(?:\r?\n|[^\r\n])|[^"\\])*(?:"|$)|'[^']*(?:'|$)|
+                   \\(?:\r?\n|[^\r\n])|[^\s;&|()<>"'\\])*
+            )
             "#,
         )
         .unwrap_or_else(|_| unreachable!("static sensitive flag pattern must compile"))
@@ -325,12 +331,18 @@ fn sensitive_assignment_pattern() -> &'static Regex {
                 ["']?
                 \s*(?:=|:)\s*
             )
+            # A closed quote followed by a structural delimiter ends the value, so
+            # JSON siblings after a quoted secret survive. Only a non-structural
+            # tail ("secret"tail) stays glued to the same shell token.
             (?:
-                "(?:\\(?:\r?\n|[^\r\n])|[^"\\])*(?:"|$)|
-                '[^']*(?:'|$)|
-                \\(?:\r?\n|[^\r\n])|
-                [^\s;&|()<>"'\\]
-            )+
+                (?:"(?:\\(?:\r?\n|[^\r\n])|[^"\\])*(?:"|$)|'[^']*(?:'|$))
+                (?:"(?:\\(?:\r?\n|[^\r\n])|[^"\\])*(?:"|$)|'[^']*(?:'|$)|
+                   \\(?:\r?\n|[^\r\n])|[^\s;&|()<>"'\\,}])*
+                |
+                \\(?:\r?\n|[^\r\n])|[^\s;&|()<>"'\\]
+                (?:"(?:\\(?:\r?\n|[^\r\n])|[^"\\])*(?:"|$)|'[^']*(?:'|$)|
+                   \\(?:\r?\n|[^\r\n])|[^\s;&|()<>"'\\])*
+            )
             "#,
         )
         .unwrap_or_else(|_| unreachable!("static sensitive assignment pattern must compile"))
@@ -347,12 +359,18 @@ fn sensitive_cookie_assignment_pattern() -> &'static Regex {
                 (?:^|[^A-Za-z0-9_-])["']?(?:cookie|set[_-]?cookie)["']?\s*=\s*|
                 ["'](?:cookie|set[_-]?cookie)["']\s*:\s*
             )
+            # A closed quote followed by a structural delimiter ends the value, so
+            # JSON siblings after a quoted secret survive. Only a non-structural
+            # tail ("secret"tail) stays glued to the same shell token.
             (?:
-                "(?:\\(?:\r?\n|[^\r\n])|[^"\\])*(?:"|$)|
-                '[^']*(?:'|$)|
-                \\(?:\r?\n|[^\r\n])|
-                [^\s;&|()<>"'\\]
-            )+
+                (?:"(?:\\(?:\r?\n|[^\r\n])|[^"\\])*(?:"|$)|'[^']*(?:'|$))
+                (?:"(?:\\(?:\r?\n|[^\r\n])|[^"\\])*(?:"|$)|'[^']*(?:'|$)|
+                   \\(?:\r?\n|[^\r\n])|[^\s;&|()<>"'\\,}])*
+                |
+                \\(?:\r?\n|[^\r\n])|[^\s;&|()<>"'\\]
+                (?:"(?:\\(?:\r?\n|[^\r\n])|[^"\\])*(?:"|$)|'[^']*(?:'|$)|
+                   \\(?:\r?\n|[^\r\n])|[^\s;&|()<>"'\\])*
+            )
             "#,
         )
         .unwrap_or_else(|_| unreachable!("static cookie assignment pattern must compile"))

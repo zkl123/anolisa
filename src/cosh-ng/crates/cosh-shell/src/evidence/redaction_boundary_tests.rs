@@ -39,6 +39,38 @@ fn redacts_suffixed_secret_key_assignments() {
 }
 
 #[test]
+fn redacts_quoted_values_without_consuming_json_siblings() {
+    for (input, expected) in [
+        (
+            r#"{"API_KEY_V2":"secret-value","next":"ok"}"#,
+            r#"{"API_KEY_V2":<redacted>,"next":"ok"}"#,
+        ),
+        (r#"{"token":"secret-value"}"#, r#"{"token":<redacted>}"#),
+        (
+            r#"{"password":'secret-value',"next":"ok"}"#,
+            r#"{"password":<redacted>,"next":"ok"}"#,
+        ),
+        (
+            r#"run --token="secret-value" --region cn"#,
+            r#"run --token=<redacted> --region cn"#,
+        ),
+        (
+            r#"{"cookie":"secret-value","next":"ok"}"#,
+            r#"{"cookie":<redacted>,"next":"ok"}"#,
+        ),
+        (
+            "run --password \"joined secret\"tail --region cn",
+            "run --password <redacted> --region cn",
+        ),
+    ] {
+        let (redacted, changed) = redact_sensitive_text(input);
+
+        assert!(changed, "{input}");
+        assert_eq!(redacted, expected, "{input}");
+    }
+}
+
+#[test]
 fn redacts_sensitive_patterns_adjacent_to_cjk_text() {
     for secret in [
         "ghp_abcdefghijklmnopqrstuvwxyz123456",
