@@ -384,6 +384,58 @@ fn open_deadline_fails_closed_without_provider_payload() {
 
 #[cfg(unix)]
 #[test]
+fn prompt_deadline_reached_while_waiting_reports_prompt_deadline() {
+    let workspace = tempfile::tempdir().unwrap();
+    let script = r#"
+IFS= read -r line
+printf '%s\n' '{"type":"control_response","response":{"subtype":"success","request_id":"__INIT_REQUEST_ID__","response":{"subtype":"initialize","protocol_version":1,"capabilities":{}}}}'
+printf '%s\n' '{"type":"system","subtype":"init","session_id":"provider-session"}'
+IFS= read -r line
+while :; do sleep 1; done
+"#;
+    let (mut bridge, identity) = bridge(script, &workspace);
+    bridge.config.prompt_timeout = Duration::from_millis(600);
+    open(&mut bridge, &identity);
+    bridge
+        .next_event(Instant::now() + Duration::from_secs(1))
+        .unwrap();
+    bridge
+        .dispatch(
+            AgentRuntimeCommand::Prompt {
+                run_id: identity.run_id.clone(),
+                turn_id: TurnId::new(),
+                input: vec![ContentPart::Text {
+                    text: BoundedText::new("stay silent").unwrap(),
+                }],
+            },
+            Instant::now() + Duration::from_secs(1),
+        )
+        .unwrap();
+    bridge
+        .next_event(Instant::now() + Duration::from_secs(1))
+        .unwrap();
+
+    assert_eq!(
+        bridge.next_event(Instant::now() + Duration::from_millis(100)),
+        Err(AgentRuntimePortError::Deadline {
+            operation: "next_event",
+        })
+    );
+    let terminal = bridge
+        .next_event(Instant::now() + Duration::from_secs(5))
+        .unwrap();
+    let AgentRuntimeEvent::TransportFailed { error } = terminal.event else {
+        panic!("expected transport failure")
+    };
+    assert_eq!(error.code.as_str(), "core_prompt_deadline");
+    assert_eq!(
+        bridge.next_event(Instant::now() + Duration::from_millis(20)),
+        Err(AgentRuntimePortError::Terminal)
+    );
+}
+
+#[cfg(unix)]
+#[test]
 fn cross_run_commands_are_rejected_before_private_io() {
     let workspace = tempfile::tempdir().unwrap();
     let (mut bridge, identity) = bridge("sleep 60", &workspace);
