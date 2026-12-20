@@ -30,6 +30,22 @@ fn redacts_representative_secrets_and_private_keys() {
 }
 
 #[test]
+fn quoted_secret_survives_non_ascii_low_byte_quote_collisions() {
+    // U+4E22 and U+4E27 truncate to 0x22 (") and 0x27 (') when cast to u8.
+    let double_quoted = "secret=\"left-\u{4E22}-right\" keep=true";
+    let single_quoted = "token='left-\u{4E27}-right' keep=true";
+
+    assert_eq!(
+        redact_key_value(double_quoted, "secret"),
+        "secret=\"<redacted>\" keep=true"
+    );
+    assert_eq!(
+        redact_key_value(single_quoted, "token"),
+        "token='<redacted>' keep=true"
+    );
+}
+
+#[test]
 fn collection_reports_when_the_file_limit_is_reached() {
     let directory = test_directory("file-limit");
     fs::create_dir_all(&directory).unwrap_or_else(|error| panic!("mkdir failed: {error}"));
